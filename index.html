@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>HealingHands – Patient Care Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- Added for mobile responsiveness -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.11.1/tsparticles.bundle.min.js"></script>
+    <style>
+        /* ----- BASE STYLES ----- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ----- LOGIN SCREEN ----- */
+        #login-screen {
+            position: relative;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f2027;
+        }
+
+        #tsparticles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .light {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: floatLight 10s infinite alternate ease-in-out;
+            z-index: 1;
+        }
+
+        .light.one {
+            width: 300px;
+            height: 300px;
+            background: #00f2fe;
+            top: 10%;
+            left: 15%;
+        }
+
+        .light.two {
+            width: 400px;
+            height: 400px;
+            background: #4facfe;
+            bottom: 10%;
+            right: 10%;
+            animation-delay: 3s;
+        }
+
+        @keyframes floatLight {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(60px, -80px);
+            }
+        }
+
+        .login-title {
+            position: absolute;
+            top: 5%;
+            text-align: center;
+            width: 100%;
+            color: #00f2fe;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px #00f2fe;
+            z-index: 2;
+        }
+
+        /* ---------------------- UPDATED: Responsive Card Width ------------------- */
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            transform-style: preserve-3d;
+            z-index: 2;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.8s ease;
+        }
+
+        /* -------------------------------------------------------------------- */
+
+        .card::before {
+            content: "";
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: linear-gradient(60deg, transparent, rgba(0, 255, 255, 0.15), transparent);
+            transform: rotate(45deg);
+            animation: sweep 4s linear infinite;
+        }
+
+        @keyframes sweep {
+            from {
+                transform: rotate(45deg) translateY(0);
+            }
+
+            to {
+                transform: rotate(45deg) translateY(-100%);
+            }
+        }
+
+        /* ---------- UPDATED: Scalable Logo ---------- */
+        .logo {
+            width: 20vw;
+            max-width: 100px;
+            min-width: 48px;
+            height: 20vw;
+            max-height: 100px;
+            min-height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+            animation: rotateLogo 4s linear infinite;
+        }
+
+        /* -------------------------------------------- */
+
+        @keyframes rotateLogo {
+            from {
+                transform: rotateY(0deg);
+            }
+
+            to {
+                transform: rotateY(360deg);
+            }
+        }
+
+        .logo span {
+            font-size: 40px;
+            font-weight: bold;
+            color: #0f2027;
+            text-shadow: 0 0 5px cyan;
+        }
+
+        .card h2 {
+            font-size: 26px;
+            margin-bottom: 20px;
+            color: #00f2fe;
+            text-shadow: 0 0 10px #00f2fe;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            outline: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            transition: 0.3s ease;
+        }
+
+        .input-group input:focus {
+            box-shadow: 0 0 20px #00f2fe;
+            transform: scale(1.05);
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            color: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            transition: 0.3s ease;
+        }
+
+        .input-group input:focus+label,
+        .input-group input:valid+label {
+            top: -8px;
+            left: 10px;
+            font-size: 12px;
+            color: #00f2fe;
+        }
+
+        /* ----- Responsive login button */
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #000;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(0, 255, 255, 0.6);
+        }
+
+        .options {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .options a {
+            color: #00f2fe;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .options a:hover {
+            text-decoration: underline;
+        }
+
+        /* ----- MAIN CONTENT ----- */
+        #main-content {
+            display: none;
+        }
+
+        header {
+            position: relative;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            height: 250px;
+        }
+
+        #myVideo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .header-logo-container,
+        header h1,
+        header p {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ---------- UPDATED: Responsive Header Logo ---------- */
+        .header-logo-container,
+        .header-logo {
+            width: 15vw;
+            min-width: 48px;
+            max-width: 80px;
+            height: 15vw;
+            min-height: 48px;
+            max-height: 80px;
+            margin: 20px auto 10px;
+        }
+
+        .header-logo {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateLogo 6s linear infinite;
+        }
+
+        .header-logo-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #00b4d8, #0077b6);
+            color: white;
+            font-weight: bold;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.8);
+            backface-visibility: hidden;
+            font-size: 0.7em;
+            text-align: center;
+        }
+
+        .header-logo-face.back {
+            transform: rotateY(180deg);
+            background: linear-gradient(145deg, #0077b6, #023e8a);
+            font-size: 0.9em;
+        }
+
+        nav {
+            background: rgba(2, 62, 138, 0.9);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        nav a {
+            color: white;
+            padding: 14px 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: #0077b6;
+            border-radius: 4px;
+        }
+
+        /* ----------- Main Wrapper and Content ----------- */
+        .section {
+            display: none;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .section:target {
+            display: block;
+        }
+
+        .section h2 {
+            color: #0077b6;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0077b6;
+            padding-bottom: 5px;
+        }
+
+        .section p {
+            margin: 10px 0;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* ---------- UPDATED: Table Responsive ---------- */
+        .tablebox {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .tablebox th,
+        .tablebox td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+            min-width: 120px;
+        }
+
+        .tablebox th {
+            background: #e0f2f7;
+        }
+
+        /* ---------- Main Lists ---------- */
+        .medlist,
+        .sicklist {
+            list-style: none;
+            padding: 0;
+        }
+
+        .medlist li,
+        .sicklist li {
+            background: #f1f9ff;
+            margin: 6px 0;
+            padding: 10px;
+            border-left: 4px solid #0077b6;
+            border-radius: 6px;
+        }
+
+        form input,
+        form textarea,
+        form select,
+        form button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        form button {
+            background: #0077b6;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        form button:hover {
+            background: #005f8a;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 15px;
+            flex-direction: row;
+            justify-content: space-around;
+            display: flex;
+            background: #f1f1f1;
+            border-top: 2px solid #ddd;
+        }
+
+        /* ---------- UPDATED: Responsive Card Dashboard ---------- */
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            flex-direction: row;
+            flex: 1 1 0px;
+            gap: 15px;
+        }
+
+        .card-dashboard {
+            background: #e0f2f7;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1 1 200px;
+            text-align: center;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+            min-width: 120px;
+        }
+
+        .card-dashboard:hover {
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ---------------- MOBILE RESPONSIVE UPDATES ---------------- */
+        @media (max-width: 1024px) {
+            .card {
+                padding: 30px;
+            }
+
+            .login-title {
+                font-size: 2rem;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            header p {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cards {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .card-dashboard {
+                flex: 1 1 100%;
+            }
+
+            .section {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .tablebox {
+                display: block;
+                overflow-x: auto;
+                width: 100%;
+            }
+
+            .tablebox th,
+            .tablebox td {
+                min-width: 150px;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            nav a {
+                width: 100%;
+                text-align: center;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+
+            .logo,
+            .header-logo-container,
+            .header-logo {
+                min-width: 48px;
+                max-width: 70px;
+                min-height: 48px;
+                max-height: 70px;
+            }
+        }
+
+        /* --------- VERY SMALL DEVICE UPDATES --------- */
+        @media (max-width: 480px) {
+            .card {
+                padding: 20px;
+            }
+
+            .login-title {
+                font-size: 1.4rem;
+            }
+
+            .logo,
+            .header-logo-container,
+            .header-logo {
+                width: 48px;
+                min-width: 32px;
+                max-width: 70px;
+                height: 48px;
+                min-height: 32px;
+                max-height: 70px;
+            }
+
+            .card h2 {
+                font-size: 20px;
+            }
+
+            .login-btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .cards,
+            #patientList,
+            #apptList,
+            #notesList,
+            #summaryList {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .section {
+                margin: 5px;
+                padding: 10px;
+            }
+
+            .tablebox th,
+            .tablebox td {
+                min-width: 80px;
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            form input,
+            form textarea,
+            form select,
+            form button {
+                font-size: 13px;
+                padding: 8px;
+            }
+
+            .footer {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                padding: 12px;
+            }
+
+            .logo,
+            .header-logo-container,
+            .header-logo {
+                width: 36px;
+                height: 36px;
+            }
+
+            .card h2 {
+                font-size: 17px;
+            }
+
+            .login-btn {
+                font-size: 13px;
+                padding: 8px;
+            }
+
+            .section {
+                padding: 6px;
+            }
+
+            .tablebox th,
+            .tablebox td {
+                min-width: 60px;
+                font-size: 10px;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login-screen">
+        <div id="tsparticles"></div>
+        <div class="light one"></div>
+        <div class="light two"></div>
+        <div class="login-title">HealingHands – Patient Care Portal</div>
+        <div class="card" id="card">
+            <div class="logo"><span><img style="width: 100%; max-width: 100px; max-height: 100px;"
+                        src="hh cropped image.png" alt="Logo"></span></div>
+            <h2>Doctor Login</h2>
+            <form id="loginForm">
+                <div class="input-group"><input type="text" id="docid" required /><label>Doctor ID</label></div>
+                <div class="input-group"><input type="password" id="docpass" required /><label>Password</label></div>
+                <button type="submit" class="login-btn">Enter Portal</button>
+            </form>
+        </div>
+    </div>
+    <div id="main-content">
+        <header>
+            <video autoplay muted loop playsinline id="myVideo">
+                <source src="red.mp4" type="video/mp4">
+            </video>
+            <div class="header-logo-container">
+                <div class="header-logo">
+                    <div class="header-logo-face front">Healing<br>Hands</div>
+                    <div class="header-logo-face back"><img src="hh cropped image.png" style="width:65px;height:65px;">
+                    </div>
+                </div>
+            </div>
+            <h1>HealingHands – Patient Care Portal</h1>
+            <p>Manage patients, history, and appointments easily</p>
+        </header>
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#patients">Patients</a>
+            <a href="#history">History</a>
+            <a href="#appointments">Appointments</a>
+            <a href="#notes">Notes</a>
+            <a href="#summary">Summary</a>
+            <a href="#adddata">Add Data</a>
+            <a href="#" id="logout">Logout</a>
+        </nav>
+        <div id="dashboard" class="section" style="display:block">
+            <h2>Dashboard Overview</h2>
+            <div class="cards">
+                <div class="card-dashboard">Total Patients: <span id="totalPatients">0</span></div>
+                <div class="card-dashboard">Under Observation: 0</div>
+                <div class="card-dashboard">Upcoming Appointments: <span id="apptCount">0</span></div>
+                <div class="card-dashboard">New This Month: <span id="newCount">0</span></div>
+            </div>
+        </div>
+        <div id="patients" class="section">
+            <h2>Patient Details</h2>
+            <div id="patientList">
+                <p><strong>Name:</strong> Ram</p>
+                <p><strong>Age:</strong> 45</p>
+                <p><strong>Contact:</strong> +91 98765 43210</p>
+                <p><strong>Status:</strong> Under Observation</p>
+                <hr>
+                <p><strong>Name:</strong> Punal</p>
+                <p><strong>Age:</strong> 50</p>
+                <p><strong>Contact:</strong> +91 99876 54321</p>
+                <p><strong>Status:</strong> Recovering</p>
+            </div>
+        </div>
+        <div id="history" class="section">
+            <h2>Medical History</h2>
+            <table class="tablebox" id="historyTable">
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Condition</th>
+                    <th>Treatment</th>
+                </tr>
+                <tr>
+                    <td>12-Jan-2025</td>
+                    <td>Ram</td>
+                    <td>Fever</td>
+                    <td>Paracetamol</td>
+                </tr>
+                <tr>
+                    <td>02-Feb-2025</td>
+                    <td>Bhanu</td>
+                    <td>High BP</td>
+                    <td>Amlodipine</td>
+                </tr>
+                <tr>
+                    <td>15-Mar-2025</td>
+                    <td>Punal</td>
+                    <td>Diabetes</td>
+                    <td>Metformin</td>
+                </tr>
+            </table>
+        </div>
+        <div id="appointments" class="section">
+            <h2>Appointments</h2>
+            <div id="apptList">
+                <p><strong>Ram:</strong> 25-Sep-2025 with Dr. Patel</p>
+                <p><strong>Punal:</strong> 05-Oct-2025 with Dr. Sharma</p>
+            </div>
+        </div>
+        <div id="notes" class="section">
+            <h2>Doctor Notes</h2>
+            <div id="notesList">
+                <p><strong>Ram:</strong> Continue BP meds for 2 weeks. Monitor daily.</p>
+                <p><strong>Punal:</strong> Recovery improving. Recommend regular exercise.</p>
+            </div>
+        </div>
+        <div id="summary" class="section">
+            <h2>Sick Patients Summary</h2>
+            <ul class="sicklist" id="summaryList">
+                <li>Ram – High BP</li>
+                <li>SurajGowda – Diabetes</li>
+                <li>Bhanu – Heart Disease</li>
+                <li>Rakesh – Asthma</li>
+            </ul>
+        </div>
+        <div id="adddata" class="section">
+            <h2>Add Patient Data</h2>
+            <form id="addPatientForm">
+                <input type="text" id="pname" placeholder="Patient Name" required>
+                <input type="number" id="page" placeholder="Age" required>
+                <input type="text" id="pcontact" placeholder="Contact Number" required>
+                <input type="text" id="pcondition" placeholder="Condition" required>
+                <textarea id="pnotes" placeholder="Treatment / Doctor Notes" rows="4" required></textarea>
+                <input type="text" id="pappointment" placeholder="Appointment Date">
+                <input type="text" id="pmedicines" placeholder="Medicines">
+                <button type="submit">Add Data</button>
+            </form>
+            <p style="font-size:12px; color:#555; margin-top:10px;">*Enter the data of patients visited for further use.
+            </p>
+        </div>
+        <div class="footer">
+            <p>© 2025 Hospital Patient Management</p>
+            <div class="cc">
+                <h4>Contact us</h4>
+                <p>Email: support@gmail.com</p>
+                <p>1800-8004-1232</p>
+            </div>
+            <div class="cc">
+                <h4>Follow us</h4>
+                <p>Instagram | Facebook | Twitter</p>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ---------- 3D CARD INTERACTION ----------
+        const card = document.getElementById("card");
+        document.addEventListener("mousemove", (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 25;
+            const y = (window.innerHeight / 2 - e.pageY) / 25;
+            card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // ---------- FORM LOGIN ----------
+        const loginForm = document.getElementById("loginForm");
+        loginForm.addEventListener("submit", e => {
+            e.preventDefault();
+            const docid = document.getElementById("docid").value;
+            const docpass = document.getElementById("docpass").value;
+            if (docid && docpass) {
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("main-content").style.display = "block";
+                loadDashboard();
+            } else alert("⚠ Please fill all fields!");
+        });
+
+        // ---------- LOGOUT FUNCTION ----------
+        document.getElementById("logout").addEventListener("click", e => {
+            e.preventDefault();
+            document.getElementById("main-content").style.display = "none";
+            document.getElementById("login-screen").style.display = "flex";
+            document.getElementById("docid").value = "";
+            document.getElementById("docpass").value = "";
+        });
+
+        // ---------- ADD DATA + LOCAL STORAGE ----------
+        const addForm = document.getElementById("addPatientForm");
+        addForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const patient = {
+                name: document.getElementById("pname").value,
+                age: document.getElementById("page").value,
+                contact: document.getElementById("pcontact").value,
+                condition: document.getElementById("pcondition").value,
+                notes: document.getElementById("pnotes").value,
+                appointment: document.getElementById("pappointment").value,
+                medicines: document.getElementById("pmedicines").value,
+                dateAdded: new Date().toISOString()
+            };
+
+            let patients = JSON.parse(localStorage.getItem("patients")) || [];
+            patients.push(patient);
+            localStorage.setItem("patients", JSON.stringify(patients));
+
+            alert("✅ Patient data saved successfully!");
+            addForm.reset();
+            loadDashboard();
+            loadPatients();
+            loadAppointments();
+            loadNotes();
+            loadHistory();
+        });
+
+        // ---------- LOAD DASHBOARD ----------
+        function loadDashboard() {
+            const patients = JSON.parse(localStorage.getItem("patients")) || [];
+            document.getElementById("totalPatients").innerText = patients.length + 2; // existing 2 patients
+
+            const currentMonth = new Date().getMonth();
+            const newThisMonth = patients.filter(p => new Date(p.dateAdded).getMonth() === currentMonth).length;
+            document.getElementById("newCount").innerText = newThisMonth;
+
+            const apptCount = patients.filter(p => p.appointment).length;
+            document.getElementById("apptCount").innerText = apptCount + 2; // existing 2
+        }
+
+        // ---------- LOAD PATIENT LIST ----------
+        function loadPatients() {
+            const container = document.getElementById("patientList");
+            const patients = JSON.parse(localStorage.getItem("patients")) || [];
+            let html = `
+                <p><strong>Name:</strong> Ram</p>
+                <p><strong>Age:</strong> 45</p>
+                <p><strong>Contact:</strong> +91 98765 43210</p>
+                <p><strong>Status:</strong> Under Observation</p>
+                <hr>
+                <p><strong>Name:</strong> Punal</p>
+                <p><strong>Age:</strong> 50</p>
+                <p><strong>Contact:</strong> +91 99876 54321</p>
+                <p><strong>Status:</strong> Recovering</p>
+            `;
+            patients.forEach(p => {
+                html += `<hr><p><strong>Name:</strong> ${p.name}</p>
+                         <p><strong>Age:</strong> ${p.age}</p>
+                         <p><strong>Contact:</strong> ${p.contact}</p>
+                         <p><strong>Status:</strong> ${p.condition}</p>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // ---------- LOAD APPOINTMENTS ----------
+        function loadAppointments() {
+            const list = document.getElementById("apptList");
+            const patients = JSON.parse(localStorage.getItem("patients")) || [];
+            let html = `
+                <p><strong>Ram:</strong> 25-Sep-2025 with Dr. Patel</p>
+                <p><strong>Punal:</strong> 05-Oct-2025 with Dr. Sharma</p>
+            `;
+            patients.forEach(p => {
+                if (p.appointment)
+                    html += `<p><strong>${p.name}:</strong> ${p.appointment} with Dr. ${document.getElementById("docid").value}</p>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // ---------- LOAD NOTES ----------
+        function loadNotes() {
+            const list = document.getElementById("notesList");
+            const patients = JSON.parse(localStorage.getItem("patients")) || [];
+            let html = `
+                <p><strong>Ram:</strong> Continue BP meds for 2 weeks. Monitor daily.</p>
+                <p><strong>Punal:</strong> Recovery improving. Recommend regular exercise.</p>
+            `;
+            patients.forEach(p => {
+                html += `<p><strong>${p.name}:</strong> ${p.notes}</p>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // ---------- LOAD HISTORY ----------
+        function loadHistory() {
+            const table = document.getElementById("historyTable");
+            const patients = JSON.parse(localStorage.getItem("patients")) || [];
+            let rows = `
+                <tr>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Condition</th>
+                    <th>Treatment</th>
+                </tr>
+                <tr>
+                    <td>12-Jan-2025</td>
+                    <td>Ram</td>
+                    <td>Fever</td>
+                    <td>Paracetamol</td>
+                </tr>
+                <tr>
+                    <td>02-Feb-2025</td>
+                    <td>Bhanu</td>
+                    <td>High BP</td>
+                    <td>Amlodipine</td>
+                </tr>
+                <tr>
+                    <td>15-Mar-2025</td>
+                    <td>Punal</td>
+                    <td>Diabetes</td>
+                    <td>Metformin</td>
+                </tr>
+            `;
+            patients.forEach(p => {
+                rows += `<tr><td>${new Date(p.dateAdded).toLocaleDateString()}</td>
+                             <td>${p.name}</td>
+                             <td>${p.condition}</td>
+                             <td>${p.medicines || "-"}</td></tr>`;
+            });
+            table.innerHTML = rows;
+        }
+
+        // ---------- PARTICLES BACKGROUND ----------
+        tsParticles.load("tsparticles", {
+            fpsLimit: 60,
+            background: { color: "transparent" },
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: ["#00f2fe", "#4facfe"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.6, random: true },
+                size: { value: 3, random: true },
+                move: { enable: true, speed: 1.5, direction: "none", outModes: { default: "bounce" } },
+                links: { enable: true, distance: 120, color: "#00f2fe", opacity: 0.4, width: 1 }
+            },
+            interactivity: {
+                detectsOn: "canvas",
+                events: { onHover: { enable: true, mode: "repulse" }, onClick: { enable: true, mode: "push" }, resize: true },
+                modes: { repulse: { distance: 100, duration: 0.4 }, push: { quantity: 3 } }
+            },
+            detectRetina: true
+        });
+    </script>
+</body>
+
+</html>
